@@ -1,7 +1,7 @@
 package br.com.edge.UniNotas.service;
 
 import br.com.edge.UniNotas.database.model.RefreshTokenEntity;
-import br.com.edge.UniNotas.database.model.StudentEntity;
+import br.com.edge.UniNotas.database.model.UserEntity;
 import br.com.edge.UniNotas.database.repository.RefreshTokenRepository;
 import br.com.edge.UniNotas.exception.BadRequestException;
 import lombok.RequiredArgsConstructor;
@@ -23,10 +23,10 @@ public class RefreshTokenService {
     private final RefreshTokenRepository refreshTokenRepository;
 
     @Transactional
-    public RefreshTokenEntity createRefreshToken(StudentEntity student) {
-        // Se o estudante já possui um refresh token, atualizamos o valor e a validade
-        RefreshTokenEntity refreshToken = refreshTokenRepository.findByStudent(student)
-                .orElse(RefreshTokenEntity.builder().student(student).build());
+    public RefreshTokenEntity createRefreshToken(UserEntity user) {
+        // Se o usuário já possui um refresh token, atualizamos o valor e a validade
+        RefreshTokenEntity refreshToken = refreshTokenRepository.findByUser(user)
+                .orElse(RefreshTokenEntity.builder().user(user).build());
 
         refreshToken.setToken(UUID.randomUUID().toString());
         refreshToken.setExpiryDate(Instant.now().plusMillis(refreshExpirationMs));

@@ -1,16 +1,15 @@
 package br.com.edge.UniNotas.config;
 
 import br.com.edge.UniNotas.database.model.RolesEntity;
-import br.com.edge.UniNotas.database.model.StudentEntity;
-import br.com.edge.UniNotas.database.repository.IStudentyRepository;
+import br.com.edge.UniNotas.database.model.UserEntity;
 import br.com.edge.UniNotas.database.repository.RolesRepository;
+import br.com.edge.UniNotas.database.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Component
@@ -18,7 +17,7 @@ import java.util.Set;
 public class DataLoader implements CommandLineRunner {
 
     private final RolesRepository rolesRepository;
-    private final IStudentyRepository studentRepository;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -29,49 +28,26 @@ public class DataLoader implements CommandLineRunner {
                         RolesEntity.builder().id(1).name("ADMIN").build()
                 ));
 
-        RolesEntity alunoRole = rolesRepository.findByName("ALUNO")
+        rolesRepository.findByName("ALUNO")
                 .orElseGet(() -> rolesRepository.save(
                         RolesEntity.builder().id(2).name("ALUNO").build()
                 ));
 
-
-        StudentEntity admin = studentRepository.findByEmail("admin@uninotas.com");
+        UserEntity admin = userRepository.findByEmail("admin@uninotas.com");
         if (admin == null) {
             Set<RolesEntity> roles = new HashSet<>();
             roles.add(adminRole);
 
-            admin = StudentEntity.builder()
-                    .name("Administrador")
+            admin = UserEntity.builder()
                     .email("admin@uninotas.com")
                     .password(passwordEncoder.encode("admin123"))
-                    .matricula(1001)
-                    .college("UniNotas")
-                    .course("Administração")
                     .roles(roles)
                     .build();
 
-            studentRepository.save(admin);
+            userRepository.save(admin);
         } else if (admin.getPassword() == null || admin.getPassword().isBlank()) {
             admin.setPassword(passwordEncoder.encode("admin123"));
-            studentRepository.save(admin);
-        }
-
-
-        List<StudentEntity> alunosExistentes = studentRepository.findAll();
-        for (StudentEntity aluno : alunosExistentes) {
-            boolean updated = false;
-            if (!"admin@uninotas.com".equals(aluno.getEmail()) &&
-                    (aluno.getRoles() == null || aluno.getRoles().isEmpty())) {
-                aluno.getRoles().add(alunoRole);
-                updated = true;
-            }
-            if (aluno.getPassword() == null || aluno.getPassword().isBlank()) {
-                aluno.setPassword(passwordEncoder.encode("123456"));
-                updated = true;
-            }
-            if (updated) {
-                studentRepository.save(aluno);
-            }
+            userRepository.save(admin);
         }
     }
 }

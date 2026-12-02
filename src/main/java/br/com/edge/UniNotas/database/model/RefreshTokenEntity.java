@@ -25,6 +25,6 @@ public class RefreshTokenEntity {
     private Instant expiryDate;
 
     @OneToOne
-    @JoinColumn(name = "student_id", referencedColumnName = "id")
-    private StudentEntity student;
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
+    private UserEntity user;
 }

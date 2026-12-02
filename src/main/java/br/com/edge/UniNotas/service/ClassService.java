@@ -73,7 +73,6 @@ public class ClassService {
         ClassEntity classEntity = classRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Classe não cadastrada"));
 
-
         CollegeEntity collegeEntity = collegeRepository.findByName(classDto.getName());
         if (collegeEntity == null) {
             throw new NotFoundException("Faculdade informada não está cadastrada no sistema");
@@ -95,14 +94,18 @@ public class ClassService {
             throw new NotFoundException("Nenhum estudante cadastrado na turma");
         }
 
+        String collegeName = classEntity.getCollege() != null
+                ? classEntity.getCollege().getName()
+                : classEntity.getName();
+
         return studentEntityList.stream()
                 .map(student -> StudentDto.builder()
                         .id(student.getId())
                         .name(student.getName())
-                        .email(student.getEmail())
+                        .email(student.getUser() != null ? student.getUser().getEmail() : null)
                         .matricula(student.getMatricula())
-                        .college(student.getCollege())
-                        .course(student.getCourse())
+                        .college(collegeName)
+                        .course(classEntity.getCourse())
                         .build())
                 .toList();
     }
