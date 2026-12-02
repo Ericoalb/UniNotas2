@@ -1,6 +1,5 @@
 package br.com.edge.UniNotas.database.model;
 
-
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -12,8 +11,8 @@ import lombok.*;
 @NoArgsConstructor
 @ToString
 @Builder
-
 public class StudentEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private Integer id;
@@ -21,22 +20,14 @@ public class StudentEntity {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false,unique = true)
-    private String email;
-
     @Column(nullable = false, unique = true)
     private Integer matricula;
-
-    @Column(nullable = false)
-    private String college;
-
-    @Column(nullable = false)
-    private String course;
 
     @ManyToOne
     @JoinColumn(name = "class")
     private ClassEntity clas;
 
-
-
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private UserEntity user;
 }
