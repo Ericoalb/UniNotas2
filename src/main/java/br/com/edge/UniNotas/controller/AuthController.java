@@ -5,7 +5,7 @@ import br.com.edge.UniNotas.dto.RefreshTokenRequestDto;
 import br.com.edge.UniNotas.dto.TokenDto;
 import br.com.edge.UniNotas.exception.BadRequestException;
 import br.com.edge.UniNotas.exception.NotFoundException;
-import br.com.edge.UniNotas.service.StudentService;
+import br.com.edge.UniNotas.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,17 +18,17 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 public class AuthController {
 
-    private final StudentService studentService;
+    private final AuthService authService;
 
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
     public TokenDto login(@Valid @RequestBody LoginDto loginDto) throws NotFoundException, BadRequestException {
-        return studentService.login(loginDto);
+        return authService.login(loginDto);
     }
 
     @PostMapping("/refresh")
     @ResponseStatus(HttpStatus.OK)
     public TokenDto refreshToken(@Valid @RequestBody RefreshTokenRequestDto requestDto) throws NotFoundException, BadRequestException {
-        return studentService.refreshToken(requestDto);
+        return authService.refreshToken(requestDto);
     }
 }
